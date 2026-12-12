@@ -50,6 +50,7 @@
   "depends": {
     "fabricloader": ">=0.19.5",
     "fabric-api": "*",
+    "cloth-config": "*",
     "minecraft": "~26.3",
     "java": ">=25",
     "modmenu": "*"
