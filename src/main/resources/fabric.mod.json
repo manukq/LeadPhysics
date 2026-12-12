@@ -52,7 +52,6 @@
     "fabric-api": "*",
     "cloth-config": "*",
     "minecraft": "~26.1",
-    "java": ">=25",
-    "modmenu": "*"
+    "java": ">=25"
   }
 }
