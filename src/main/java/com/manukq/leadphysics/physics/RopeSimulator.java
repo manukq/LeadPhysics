@@ -171,8 +171,8 @@ public final class RopeSimulator {
     }
 
     private double horizontalDistanceSqr(RopePoint point, AABB bounds) {
-        double closestX = Mth.clamp(point.x, bounds.minX, bounds.maxX);
-        double closestZ = Mth.clamp(point.z, bounds.minZ, bounds.maxZ);
+        double closestX = Math.clamp(point.x, bounds.minX, bounds.maxX);
+        double closestZ = Math.clamp(point.z, bounds.minZ, bounds.maxZ);
         double dx = point.x - closestX;
         double dz = point.z - closestZ;
         return dx * dx + dz * dz;
@@ -269,9 +269,9 @@ public final class RopeSimulator {
     }
 
     private boolean intersects(RopePoint point, AABB box) {
-        double closestX = Mth.clamp(point.x, box.minX, box.maxX);
-        double closestY = Mth.clamp(point.y, box.minY, box.maxY);
-        double closestZ = Mth.clamp(point.z, box.minZ, box.maxZ);
+        double closestX = Math.clamp(point.x, box.minX, box.maxX);
+        double closestY = Math.clamp(point.y, box.minY, box.maxY);
+        double closestZ = Math.clamp(point.z, box.minZ, box.maxZ);
         double dx = point.x - closestX;
         double dy = point.y - closestY;
         double dz = point.z - closestZ;
