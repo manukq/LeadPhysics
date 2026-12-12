@@ -32,11 +32,11 @@ Available port branches and builds:
 
 - `1.21.9`
 - `1.21.10`
-- `leadphysics-1.21.11-1.0.0.jar` for Minecraft 1.21.11
-- `leadphysics-26.1-1.0.0.jar` for Minecraft 26.1.x
-- `leadphysics-26.2-1.0.0.jar` for Minecraft 26.2
-- `leadphysics-26.3-1.0.0.jar` for Minecraft 26.3
-- `leadphysics-26.4-1.0.0.jar` for Minecraft 26.4
+- `leadphysics-1.21.11-1.2.0.jar` for Minecraft 1.21.11
+- `leadphysics-26.1-1.2.0.jar` for Minecraft 26.1.x
+- `leadphysics-26.2-1.2.0.jar` for Minecraft 26.2
+- `leadphysics-26.3-1.2.0.jar` for Minecraft 26.3
+- `leadphysics-26.4-1.2.0.jar` for Minecraft 26.4
 
 ## Links
 
