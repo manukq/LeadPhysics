@@ -125,26 +125,18 @@ public final class LeadRenderHandler {
         tangents[n - 1] = direction;
         Vec3[] frameA = new Vec3[n];
         Vec3[] frameB = new Vec3[n];
-        Vec3 ref = Math.abs(tangents[0].y) > 0.9 ? new Vec3(0, 0, 1) : new Vec3(0, 1, 0);
-        Vec3 axisA0 = tangents[0].cross(ref);
-        if (axisA0.lengthSqr() < 1e-8) axisA0 = tangents[0].cross(new Vec3(1, 0, 0));
-        axisA0 = axisA0.normalize();
-        frameA[0] = axisA0;
-        frameB[0] = tangents[0].cross(axisA0).normalize();
-        for (int k = 1; k < n; k++) {
+        Vec3 previous = new Vec3(0, -1, 0);
+        Vec3 axis = new Vec3(1, 0, 0);
+        for (int k = 0; k < n; k++) {
             Vec3 t = tangents[k];
-            Vec3 fa = frameA[k - 1].subtract(t.scale(frameA[k - 1].dot(t)));
-            if (fa.lengthSqr() < 1e-8) fa = tangents[k - 1].cross(t);
-            if (fa.lengthSqr() < 1e-8) fa = t.cross(frameB[k - 1]);
-            if (fa.lengthSqr() < 1e-8) {
-                Vec3 fb2 = Math.abs(t.y) > 0.9 ? new Vec3(0, 0, 1) : new Vec3(0, 1, 0);
-                fa = t.cross(fb2);
+            Vec3 sum = previous.add(t);
+            if (sum.lengthSqr() >= 1e-8) {
+                axis = axis.subtract(sum.scale(2.0 * axis.dot(sum) / sum.lengthSqr()));
             }
-            fa = fa.normalize();
-            if (fa.dot(frameA[k - 1]) < 0) fa = fa.scale(-1);
-            frameA[k] = fa;
-            Vec3 fb = t.cross(fa);
-            frameB[k] = fb.lengthSqr() < 1e-8 ? frameB[k - 1] : fb.normalize();
+            frameB[k] = t.cross(axis).normalize();
+            axis = frameB[k].cross(t);
+            frameA[k] = axis;
+            previous = t;
         }
         Vec3[] a = section(centers[0].subtract(camera), frameA[0], frameB[0]);
         for (int i = 0; i < n - 1; i++) {
