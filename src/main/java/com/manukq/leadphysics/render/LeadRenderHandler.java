@@ -108,14 +108,22 @@ public final class LeadRenderHandler {
     }
 
     private static void render3D(VertexConsumer buffer, PoseStack.Pose pose, Vec3 camera, Vec3[] centers, int n, int startBlockLight, int endBlockLight, int startSkyLight, int endSkyLight) {
-        Vec3[] tangents = new Vec3[n];
-        for (int k = 0; k < n; k++) {
-            Vec3 t;
-            if (k == 0) t = centers[1].subtract(centers[0]);
-            else if (k == n - 1) t = centers[k].subtract(centers[k - 1]);
-            else t = centers[k + 1].subtract(centers[k - 1]);
-            tangents[k] = t.lengthSqr() < 1e-8 ? new Vec3(1, 0, 0) : t.normalize();
+        int count = 1;
+        for (int i = 1; i < n; i++) {
+            if (centers[i].distanceToSqr(centers[count - 1]) >= 1e-8) centers[count++] = centers[i];
         }
+        if (count < 2) return;
+        n = count;
+        Vec3[] tangents = new Vec3[n];
+        Vec3 direction = centers[1].subtract(centers[0]).normalize();
+        tangents[0] = direction;
+        for (int k = 1; k < n - 1; k++) {
+            Vec3 next = centers[k + 1].subtract(centers[k]).normalize();
+            Vec3 tangent = direction.add(next);
+            tangents[k] = tangent.lengthSqr() < 1e-8 ? direction : tangent.normalize();
+            direction = next;
+        }
+        tangents[n - 1] = direction;
         Vec3[] frameA = new Vec3[n];
         Vec3[] frameB = new Vec3[n];
         Vec3 ref = Math.abs(tangents[0].y) > 0.9 ? new Vec3(0, 0, 1) : new Vec3(0, 1, 0);
@@ -142,7 +150,6 @@ public final class LeadRenderHandler {
         for (int i = 0; i < n - 1; i++) {
             Vec3 a = centers[i];
             Vec3 b = centers[i + 1];
-            if (a.distanceToSqr(b) < 1e-8) continue;
             float p0 = (float) i / (n - 1);
             float p1 = (float) (i + 1) / (n - 1);
             int light0 = LightCoordsUtil.pack(Mth.lerpInt(p0, startBlockLight, endBlockLight), Mth.lerpInt(p0, startSkyLight, endSkyLight));
