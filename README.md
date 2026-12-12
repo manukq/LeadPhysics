@@ -10,12 +10,12 @@ LeadPhysics replaces the stiff vanilla leash look with a smoother physical rope 
 - Configurable 2D and 3D lead rendering
 - Adjustable physics strength
 - Optional block collision
-- Client-side configuration through Mod Menu
+- Client-side configuration through Cloth Config
 - Vanilla lead logic stays intact
 
 ## Configuration
 
-LeadPhysics includes an in-game config screen where you can change:
+Open settings with `/leadphysics config` or the Mod Menu config button:
 
 - Enable or disable the mod
 - Render mode: 2D or 3D
@@ -24,17 +24,19 @@ LeadPhysics includes an in-game config screen where you can change:
 
 ## Compatibility
 
-- Fabric
+- Requires Fabric Loader, Fabric API and Cloth Config
 - Client-side
-- Mod Menu supported
+- Mod Menu is optional
 
 Available port branches and builds:
 
 - `1.21.9`
 - `1.21.10`
-- `1.21.11`
-- `26.1`
-- `26.2`
+- `leadphysics-1.21.11-1.0.0.jar` for Minecraft 1.21.11
+- `leadphysics-26.1-1.0.0.jar` for Minecraft 26.1.x
+- `leadphysics-26.2-1.0.0.jar` for Minecraft 26.2
+- `leadphysics-26.3-1.0.0.jar` for Minecraft 26.3
+- `leadphysics-26.4-1.0.0.jar` for Minecraft 26.4
 
 ## Links
 
