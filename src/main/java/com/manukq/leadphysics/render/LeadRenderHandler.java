@@ -24,7 +24,6 @@ public final class LeadRenderHandler {
     private static final float  DEG_TO_RAD        = 0.017453292f;
     private static final float  RIBBON_HALF_WIDTH = 0.042f;
     private static final float  PRISM_RADIUS      = 0.023f;
-    private static final double SEGMENT_OVERLAP   = 0.0015;
     private static final int    ALPHA             = 255;
     private static final int    DARK              = 0x574634;
     private static final int    LIGHT             = 0x7E634A;
@@ -188,10 +187,9 @@ public final class LeadRenderHandler {
             Vec3 fb = t.cross(fa);
             frameB[k] = fb.lengthSqr() < 1e-8 ? frameB[k - 1] : fb.normalize();
         }
-
+        Vec3[] a = section(centers[0].subtract(camera), frameA[0], frameB[0]);
         for (int i = 0; i < n - 1; i++) {
-            Vec3 a = centers[i];
-            Vec3 b = centers[i + 1];
+            Vec3[] b = section(centers[i + 1].subtract(camera), frameA[i + 1], frameB[i + 1]);
             float p0 = (float) i       / (n - 1);
             float p1 = (float) (i + 1) / (n - 1);
             int light0 = LightTexture.pack(
@@ -202,46 +200,27 @@ public final class LeadRenderHandler {
                     Mth.lerpInt(p1, startSkyLight,   endSkyLight));
             int color = (i & 1) == 0 ? DARK : LIGHT;
 
-            renderPrismSegment(buffer, entry, matrix, camera, a, b,
-                    tangents[i], tangents[i + 1],
-                    frameA[i].scale(PRISM_RADIUS), frameA[i + 1].scale(PRISM_RADIUS),
-                    frameB[i].scale(PRISM_RADIUS), frameB[i + 1].scale(PRISM_RADIUS),
-                    light0, light1, color);
+            for (int j = 0; j < 4; j++) {
+                int next = (j + 1) % 4;
+                Vec3 normal = b[j].subtract(a[next]).cross(b[next].subtract(a[j])).normalize();
+                vertex(buffer, entry, matrix, a[j], light0, normal, color);
+                vertex(buffer, entry, matrix, a[j], light0, normal, color);
+                vertex(buffer, entry, matrix, a[next], light0, normal, color);
+                vertex(buffer, entry, matrix, b[j], light1, normal, color);
+                vertex(buffer, entry, matrix, b[next], light1, normal, color);
+                vertex(buffer, entry, matrix, b[next], light1, normal, color);
+            }
+            a = b;
         }
     }
 
-    private static void renderPrismSegment(VertexConsumer buffer, PoseStack.Pose entry, Matrix4f matrix,
-                                           Vec3 camera, Vec3 a, Vec3 b,
-                                           Vec3 tangentA, Vec3 tangentB,
-                                           Vec3 axisA0, Vec3 axisA1,
-                                           Vec3 axisB0, Vec3 axisB1,
-                                           int light0, int light1, int baseColor) {
-        Vec3 start = a.subtract(tangentA.scale(SEGMENT_OVERLAP));
-        Vec3 end   = b.add(tangentB.scale(SEGMENT_OVERLAP));
-
-        Vec3 axisA = axisA0.add(axisA1);
-        if (axisA.lengthSqr() < 1e-8) axisA = axisA0.lengthSqr() > 1e-8 ? axisA0 : axisA1;
-        axisA = axisA.normalize().scale(PRISM_RADIUS);
-
-        Vec3 axisB = axisB0.add(axisB1);
-        if (axisB.lengthSqr() < 1e-8) axisB = axisB0.lengthSqr() > 1e-8 ? axisB0 : axisB1;
-        axisB = axisB.normalize().scale(PRISM_RADIUS);
-
-        Vec3 a00 = start.add(axisA).add(axisB).subtract(camera);
-        Vec3 a01 = start.add(axisA).subtract(axisB).subtract(camera);
-        Vec3 a10 = start.subtract(axisA).subtract(axisB).subtract(camera);
-        Vec3 a11 = start.subtract(axisA).add(axisB).subtract(camera);
-        Vec3 b00 = end.add(axisA).add(axisB).subtract(camera);
-        Vec3 b01 = end.add(axisA).subtract(axisB).subtract(camera);
-        Vec3 b10 = end.subtract(axisA).subtract(axisB).subtract(camera);
-        Vec3 b11 = end.subtract(axisA).add(axisB).subtract(camera);
-
-        Vec3 nA = axisA.normalize();
-        Vec3 nB = axisB.normalize();
-        quad(buffer, entry, matrix, a00, a01, b01, b00, nA,           light0, light1, baseColor);
-        quad(buffer, entry, matrix, a01, a10, b10, b01, nB.scale(-1), light0, light1, baseColor);
-        quad(buffer, entry, matrix, a10, a11, b11, b10, nA.scale(-1), light0, light1, baseColor);
-        quad(buffer, entry, matrix, a11, a00, b00, b11, nB,           light0, light1, baseColor);
+    private static Vec3[] section(Vec3 center, Vec3 frameA, Vec3 frameB) {
+        Vec3 a = frameA.scale(PRISM_RADIUS);
+        Vec3 b = frameB.scale(PRISM_RADIUS);
+        return new Vec3[] {
+                center.add(a).add(b), center.add(a).subtract(b),
+                center.subtract(a).subtract(b), center.subtract(a).add(b)
+        };
     }
 
     private static void quad(VertexConsumer buffer, PoseStack.Pose entry, Matrix4f matrix,
